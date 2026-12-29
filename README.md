@@ -1,5 +1,9 @@
 # MELTLINE CURLING — 10 ends, 16 stones, 1 brush that bends the ice
 
+[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/1asaaa/meltline-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/1asaaa/meltline-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+
 **One-sentence mechanic: sweeping doesn't just speed your stone up — it melts a glowing
 MELTLINE into the sheet, and every later stone that rides that line bends along it and
 glides farther, so the route you brush early can be exploited — or hijacked — all end long.**
