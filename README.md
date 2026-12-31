@@ -1,25 +1,29 @@
-# MELTLINE CURLING — 10 ends, 16 stones, 12 challenges, 1 brush that bends the ice
+# Sweep once, bend every stone after — MELTLINE: 10 ends, 16 stones, 24 challenges, 3 rinks, 1 brush the ice remembers
 
 [![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/1asaaa/meltline-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/1asaaa/meltline-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 
-**One-sentence mechanic: sweeping doesn't just speed your stone up — it melts a glowing
-MELTLINE into the sheet, and every later stone that rides that line bends along it and
-glides farther, so the route you brush early can be exploited — or hijacked — all end long.**
+**Sweep once, bend every stone after. The ice remembers every brush: sweeping melts a
+glowing MELTLINE into the sheet, and every later stone that rides that line bends along
+it and glides farther — so the highway you brush on stone 2 can carry stone 14 home,
+or be ⚡ HIJACKED by the opponent who never lifted a broom.**
+
+**10 ends · 16 stones · 24 challenges · 3 rinks · 3 named AI skips · 2P hot-seat ·
+BEND + HIJACK counters · zero downloads, one offline file.**
 
 A complete, offline, single-file curling game: a 10-end match (8 stones per team per
 end, 16 stones) with hammer rules, a named AI skip at 3 difficulties, 2-player
-same-keyboard mode, a quick 4-end mode — plus a **12-challenge puzzle mode** of preset
+same-keyboard mode, a quick 4-end mode — plus a **24-challenge puzzle mode** of preset
 shots (around the guard, double takeout, ride the line, hijack the line, the freeze…)
-with tries, throws-left and a 12-box progress grid. Every meltline ride is counted live
+with tries, throws-left and a 24-box progress grid. Every meltline ride is counted live
 as a **BEND**, and riding a line the other team brushed is a **⚡ HIJACK** — both shown
 in the side panel and as popups on the ice. No network, no CDN, no fonts, no images —
 open one HTML file and play.
 
-![Title and full sheet](screenshots/1-title-sheet.jpg)
+![SWEEP ONCE. BEND EVERY STONE AFTER. — title poster over the full sheet](screenshots/1-title-sheet.jpg)
 ![A stone rides the glowing meltline, BEND +1 popup, sweepers brushing](screenshots/2-meltline-bend.jpg)
-![Challenge mode: #7 Hijack the Line, 6/12 done, progress grid and goal panel](screenshots/3-challenge-mode.jpg)
+![Challenge mode: #17 Steal the Highway, Aurora Night rink, 13/24 done, 24-box grid](screenshots/3-challenge-mode.jpg)
 ![AI aiming with predicted curl over the meltline, tied 7-7 in end 9](screenshots/4-ai-aim.jpg)
 
 ## How to play
@@ -31,7 +35,7 @@ open one HTML file and play.
 - **Sweep** while your stone slides: hold **SPACE** or drag the mouse fast. Sweeping
   cuts friction *and* lays a permanent glowing meltline ahead of the stone.
 - **P** pause, **R** restart, **S** sound on/off (WebAudio-synthesized, no audio files).
-- **C** (or the ★ CHALLENGES 12 button) enters/leaves Challenge mode; **N** / NEXT ▶
+- **C** (or the ★ CHALLENGES 24 button) enters/leaves Challenge mode; **N** / NEXT ▶
   skips to the next challenge, RETRY restarts the current one.
 - Buttons switch AI difficulty (Rookie Rue / Club Cara / Skip Solveig), 2P mode,
   quick 4-end mode, restart, pause and sound.
@@ -51,9 +55,9 @@ The bend is scored, not just shown: each time a stone enters a meltline it count
 — popup, sound, and its own counter — so stealing the opponent's highway is a visible,
 countable play, in matches and in challenges alike.
 
-## Challenge mode — 12 preset shots
+## Challenge mode — 24 preset shots
 
-Press **★ CHALLENGES 12** (or **C**). You are always RED; each challenge presets the
+Press **★ CHALLENGES 24** (or **C**). You are always RED; each challenge presets the
 stones (and sometimes a meltline) and gives you 1–2 throws:
 
 1. **First Draw** — stop inside the target ring around the button.
@@ -68,12 +72,24 @@ stones (and sometimes a meltline) and gives you 1–2 throws:
 10. **Split the Guards** — thread the port between two guards, finish closest.
 11. **Clear the House** — two throws, no yellow left in the house.
 12. **The Button, Exactly** — guard, counters and a meltline; stop on the button.
+13. **Guard the Button** — park a guard inside the target ring.
+14. **Tap Back** — tap yellow back, take its place.
+15. **Triple Threat** — three yellows, two throws, leave none.
+16. **Long Ride Home** — ride the long line all the way home.
+17. **Steal the Highway** — yellow built it; hijack it and finish closest.
+18. **Double Freeze** — stop touching-close to the counter.
+19. **Three Counting** — three throws, three reds counting.
+20. **Around the Wall** — curl around a two-guard wall.
+21. **Peel and Stay** — peel the guard, roll into the house.
+22. **S-Curve** — ride the S-curved meltline into the house.
+23. **Last Stone Drama** — down one, stop on the button.
+24. **The Masterpiece** — guards, counters, their line: the final exam.
 
-The HUD shows challenge number, try count, throws left, a 12-box progress grid and the
+The HUD shows challenge number, try count, throws left, a 24-box progress grid and the
 goal in the side panel (button/freeze targets get a dashed green ring). Success marks
 the box ✓ and auto-advances to the next unfinished challenge; running out of throws
 retries the same challenge with the try counter incremented. NEXT ▶ skips, RETRY
-restarts, ★ CHALLENGES 12 / **C** returns to the match. Challenge progress lives for
+restarts, ★ CHALLENGES 24 / **C** returns to the match. Challenge progress lives for
 the session (single file, no storage).
 
 ## Rules implemented
@@ -96,21 +112,22 @@ the session (single file, no storage).
   sweeps, and lays meltlines.
 - **2 players, same keyboard/mouse** — Red vs Yellow, hot-seat.
 - **Quick 4** — a 4-end match.
-- **★ Challenges 12** — the preset-shot puzzle mode above.
+- **★ Challenges 24** — the preset-shot puzzle mode above.
+- **3 rinks (T / RINK button)** — Classic Sheet, Aurora Night (slicker ice, −18% friction), Ember Dusk (grippier ice, +18% friction); prediction and physics follow the rink.
 
 ## Run it
 
 Open `game/index.html` in any desktop browser. That's it — fully offline, single file,
 inline CSS/JS, zero external requests. Screenshot/demo states: append `#demo1` …
 `#demo4` to the URL — `#demo1` title sheet, `#demo2` meltline bend with BEND popup,
-`#demo3` Challenge mode (#7 Hijack the Line, 6/12 done), `#demo4` AI aim in a tied
+`#demo3` Challenge mode (#17 Steal the Highway on Aurora Night, 13/24 done), `#demo4` AI aim in a tied
 end 9. Demo states are frozen scenes for screenshots; remove the hash to play.
 
 ## Self-check
 
 `node tools/test.mjs` verifies the game file exists, contains no external URLs, and
 that the key systems (meltline, hammer, scoring, AI, demo states) and all four
-screenshots are present — and it also *runs* the game logic headlessly: all 12
+screenshots are present — and it also *runs* the game logic headlessly: all 24
 challenges load, success/failure judgement, auto-advance, retry/try counting,
 two-throw flow, BEND and HIJACK counting, and that the original match still advances.
 

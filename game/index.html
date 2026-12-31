@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MELTLINE CURLING — 10 ends, 16 stones, 12 challenges, 1 brush that bends the ice</title>
+<title>Sweep once, bend every stone after — MELTLINE: 10 ends, 16 stones, 24 challenges, 3 rinks, 1 brush the ice remembers</title>
 <style>
 html,body{margin:0;height:100%;background:#06121f;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
 #wrap{position:relative;width:100vw;height:100vh}
@@ -11,9 +11,9 @@ button:hover{background:#175077}button.on{background:#f5b301;color:#111;border-c
 </style></head><body><div id="wrap"><canvas id="c" width="1280" height="720"></canvas>
 <div id="ui">
 <button data-act="easy">AI: ROOKIE</button><button data-act="med" class="on">AI: CLUB</button><button data-act="hard">AI: SKIP</button>
-<button data-act="chal">★ CHALLENGES 12</button><button data-act="next">NEXT ▶</button><button data-act="retry">RETRY</button>
+<button data-act="chal">★ CHALLENGES 24</button><button data-act="next">NEXT ▶</button><button data-act="retry">RETRY</button>
 <button data-act="mode">2P / AI</button><button data-act="quick">QUICK 4</button><button data-act="restart">RESTART</button>
-<button data-act="pause">PAUSE</button><button data-act="sound">SOUND ON</button>
+<button data-act="rink">RINK: CLASSIC</button><button data-act="pause">PAUSE</button><button data-act="sound">SOUND ON</button>
 </div></div>
 <script>
 "use strict";
@@ -22,15 +22,16 @@ const W=1280,H=720,HACK={x:150,y:360},HOUSE={x:855,y:360},HOUSE_R=118,STONE_R=17
 const SHEET={x1:58,x2:1012,y1:122,y2:612},HOG_FAR=688,HOG_NEAR=292,BACK=986;
 const TEAMS=[{name:'RED',col:'#e63946',dark:'#8f1622',light:'#ffb3ba'},{name:'YELLOW',col:'#f5b301',dark:'#9a6b00',light:'#ffe8a3'}];
 const AI_NAMES=['ROOKIE RUE','CLUB CARA','SKIP SOLVEIG'];
-let mode='ai',difficulty=1,totalEnds=10,sound=true,paused=false,demo=0;
+let mode='ai',difficulty=1,totalEnds=10,sound=true,paused=false,demo=0,rink=0;
+const RINKS=[{name:'CLASSIC SHEET',fric:1,top:'#dff3ff',mid:'#bfe6fb',bg:'#06121f',accent:'#2b6cb0'},{name:'AURORA NIGHT',fric:.82,top:'#c9f7e8',mid:'#8fd8f2',bg:'#04101e',accent:'#7b2ff7'},{name:'EMBER DUSK',fric:1.18,top:'#ffe9d2',mid:'#ffd9b0',bg:'#180b06',accent:'#c1440e'}];
 let end=1,hammer=1,scores=[0,0],endScores=[],stones=[],melt=[],turn=0,stoneNo=0,phase='aim'; // aim|charge|slide|between|over|demo
 let aimAngle=0,aimOffset=0,power=55,chargeDir=1,spin=1,sweeping=false,mouse={x:855,y:360,down:false,px:0,py:0,speed:0};
 let msg='',msgT=0,aiTimer=0,snapshot=null,thrownTeam=0,hitSomething=false,trail=[],lastThrow=null,replay=false;
 // meltline stats: a BEND is counted each time a stone enters a glowing meltline;
 // riding a line the OTHER team brushed is a HIJACK.
 let bendsEnd=[0,0],hijacksEnd=0,bendsThrow=0,hijackThrow=false,popups=[];
-// ---- CHALLENGE mode: 12 preset puzzles, you are always RED ----
-let chalIdx=-1,chalDone=Array(12).fill(false),chalTries=Array(12).fill(0),chalThrowsLeft=1,chalToken=0;
+// ---- CHALLENGE mode: 24 preset puzzles, you are always RED ----
+let chalIdx=-1,chalDone=Array(24).fill(false),chalTries=Array(24).fill(0),chalThrowsLeft=1,chalToken=0;
 const CHALLENGES=[
  {name:'FIRST DRAW',goal:'Stop your stone within the white ring around the button.',throws:1,type:'button',r:62,stones:[],spin:1},
  {name:'BEAT THE COUNTER',goal:'Yellow sits in the house. Finish closer to the button than yellow.',throws:1,type:'closest',stones:[[1,882,388]],spin:1},
@@ -47,6 +48,22 @@ const CHALLENGES=[
  {name:'CLEAR THE HOUSE',goal:'Two throws, three yellows: leave NO yellow stone in the house.',throws:2,type:'clear',stones:[[1,838,338],[1,882,386],[1,812,396]],spin:0},
  {name:'THE BUTTON, EXACTLY',goal:'Guard, counters and a meltline. Stop within a stone of the button itself.',throws:1,type:'button',r:36,stones:[[1,728,360],[1,828,326],[1,888,392]],spin:0,
   melt:[{team:0,pts:[{x:380,y:470},{x:550,y:452},{x:690,y:406},{x:790,y:366},{x:848,y:358}]}]},
+ {name:'GUARD THE BUTTON',goal:'Park a guard in front of the house, inside the target ring.',throws:1,type:'button',r:90,stones:[[1,880,330]],spin:0},
+ {name:'TAP BACK',goal:'Tap the yellow back and take its place closest to the button.',throws:1,type:'closest',stones:[[1,848,356]],spin:0},
+ {name:'TRIPLE THREAT',goal:'Three yellows in the house. Two throws: leave none standing.',throws:2,type:'clear',stones:[[1,840,340],[1,872,384],[1,820,392]],spin:0},
+ {name:'LONG RIDE HOME',goal:'Ride the long meltline all the way home: 1+ BEND, stop in the house.',throws:1,type:'bendHouse',stones:[[1,760,290]],spin:0,
+  melt:[{team:0,pts:[{x:300,y:500},{x:480,y:492},{x:640,y:448},{x:760,y:396},{x:838,y:366},{x:858,y:360}]}]},
+ {name:'STEAL THE HIGHWAY',goal:'Yellow built a highway to the button. Steal it and finish closest.',throws:1,type:'hijackClosest',stones:[[1,886,344],[1,740,420]],spin:0,
+  melt:[{team:1,pts:[{x:320,y:220},{x:500,y:238},{x:660,y:282},{x:782,y:328},{x:848,y:354}]}]},
+ {name:'DOUBLE FREEZE',goal:'Freeze onto the counter: stop touching-close to yellow.',throws:1,type:'freeze',stones:[[1,862,344]],spin:-1},
+ {name:'THREE COUNTING',goal:'Three throws, three reds in the house, red closest.',throws:3,type:'count',n:3,stones:[[1,902,402]],spin:1},
+ {name:'AROUND THE WALL',goal:'Two guards form a wall. Curl around the end and finish closest.',throws:1,type:'closest',stones:[[1,726,300],[1,726,360],[1,884,392]],spin:1},
+ {name:'PEEL AND STAY',goal:'Peel the guard away and roll into the house yourself.',throws:1,type:'clearStay',stones:[[1,846,368]],spin:0},
+ {name:'S-CURVE',goal:'The meltline S-curves into the house. Ride it: 1+ BEND, stop inside.',throws:1,type:'bendHouse',stones:[[1,748,310]],spin:0,
+  melt:[{team:0,pts:[{x:320,y:250},{x:480,y:300},{x:600,y:420},{x:730,y:430},{x:820,y:384},{x:855,y:360}]}]},
+ {name:'LAST STONE DRAMA',goal:'Down one, last stone: stop within a stone of the button.',throws:1,type:'button',r:40,stones:[[1,836,330],[1,888,388],[1,730,300]],spin:0},
+ {name:'THE MASTERPIECE',goal:'Guards, counters, their line: hijack it and finish closest. The final exam.',throws:1,type:'hijackClosest',stones:[[1,884,336],[1,726,306],[1,726,414]],spin:0,
+  melt:[{team:1,pts:[{x:330,y:486},{x:510,y:472},{x:670,y:428},{x:786,y:380},{x:850,y:360}]}]},
 ];
 let audio=null;
 function beep(f,d=.08,g=.05){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),gn=audio.createGain();o.frequency.value=f;gn.gain.setValueAtTime(g,audio.currentTime);gn.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(gn).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
@@ -77,7 +94,7 @@ function meltAt(x,y){let best=null,bd=34;for(let m of melt){let mx=(m.x1+m.x2)/2
 function stepPhysics(dt){
  let any=false;
  for(let s of stones){if(s.out)continue;let sp=Math.hypot(s.vx,s.vy);if(sp<2){s.vx=s.vy=0;s.moving=false;continue}any=true;s.moving=true;
-  let m=meltAt(s.x,s.y),fric=72;
+  let m=meltAt(s.x,s.y),fric=72*RINKS[rink].fric;
   if(sweeping&&s.team===thrownTeam&&phase==='slide')fric=48;
   if(m){fric=Math.min(fric,28);
     // MELTLINE: velocity rotates toward the glowing line direction — the brush bends the ice
@@ -140,21 +157,21 @@ function challengeSuccess(){
  }return false;
 }
 function loadChallenge(i){
- chalIdx=((i%12)+12)%12;chalToken++;let c=CHALLENGES[chalIdx];
+ chalIdx=((i%24)+24)%24;chalToken++;let c=CHALLENGES[chalIdx];
  stones=[];melt=[];trail=[];popups=[];stoneNo=0;bendsEnd=[0,0];hijacksEnd=0;bendsThrow=0;hijackThrow=false;
  chalThrowsLeft=c.throws;phase='aim';power=55;spin=c.spin||0;aimOffset=0;sweeping=false;
  for(let [t,x,y] of c.stones)addStone(t,x,y);
  if(c.melt)for(let m of c.melt)meltCurve(m.pts,m.team);
- msg='CHALLENGE '+(chalIdx+1)+'/12 · '+c.name;msgT=3.2;
+ msg='CHALLENGE '+(chalIdx+1)+'/24 · '+c.name;msgT=3.2;
 }
-function nextChallenge(from){for(let k=1;k<=12;k++){let i=(from+k)%12;if(!chalDone[i])return i}return -1}
+function nextChallenge(from){for(let k=1;k<=24;k++){let i=(from+k)%24;if(!chalDone[i])return i}return -1}
 function challengeAfterThrow(){
  chalThrowsLeft--;let c=CHALLENGES[chalIdx],tok=chalToken;
  if(challengeSuccess()){
    chalDone[chalIdx]=true;let done=chalDone.filter(Boolean).length;beep(990,.18,.06);
    popups.push({x:HOUSE.x,y:HOUSE.y-150,text:'★ CHALLENGE COMPLETE!',col:'#37d67a',t:2.6});
-   if(done>=12){phase='over';msg='ALL 12 CHALLENGES COMPLETE — MELTLINE MASTER!';msgT=99;return}
-   phase='between';msg='★ '+c.name+' DONE!  '+done+'/12 COMPLETE';msgT=3;
+   if(done>=24){phase='over';msg='ALL 24 CHALLENGES COMPLETE — MELTLINE MASTER!';msgT=99;return}
+   phase='between';msg='★ '+c.name+' DONE!  '+done+'/24 COMPLETE';msgT=3;
    let nxt=nextChallenge(chalIdx);
    setTimeout(()=>{if(chalToken===tok&&chalIdx>=0&&phase==='between')loadChallenge(nxt)},2400);return;
  }
@@ -224,13 +241,13 @@ function drawStone(s,big){
  ctx.restore();
 }
 function drawSheet(){
- let g=ctx.createLinearGradient(0,SHEET.y1,0,SHEET.y2);g.addColorStop(0,'#dff3ff');g.addColorStop(.5,'#bfe6fb');g.addColorStop(1,'#dff3ff');
+ let g=ctx.createLinearGradient(0,SHEET.y1,0,SHEET.y2);g.addColorStop(0,RINKS[rink].top);g.addColorStop(.5,RINKS[rink].mid);g.addColorStop(1,RINKS[rink].top);
  ctx.fillStyle=g;rr(SHEET.x1,SHEET.y1,SHEET.x2-SHEET.x1,SHEET.y2-SHEET.y1,18);ctx.fill();
  ctx.strokeStyle='#7fb6d9';ctx.lineWidth=3;ctx.stroke();
  // pebble sparkle
  ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<130;i++){let x=SHEET.x1+((i*73)%930),y=SHEET.y1+((i*41)%470);ctx.fillRect(x,y,2,2)}
  // house rings
- [[HOUSE_R,'#2b6cb0'],[86,'#ffffff'],[56,'#e63946'],[26,'#ffffff']].forEach(([r,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(HOUSE.x,HOUSE.y,r,0,7);ctx.fill()});
+ [[HOUSE_R,RINKS[rink].accent],[86,'#ffffff'],[56,'#e63946'],[26,'#ffffff']].forEach(([r,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(HOUSE.x,HOUSE.y,r,0,7);ctx.fill()});
  ctx.fillStyle='#123';ctx.beginPath();ctx.arc(HOUSE.x,HOUSE.y,7,0,7);ctx.fill();
  text('BUTTON',HOUSE.x,HOUSE.y+HOUSE_R+22,13,'#175077','center');
  // lines
@@ -245,7 +262,7 @@ function drawSheet(){
 }
 function drawMelt(t){
  for(let m of melt){ctx.save();ctx.lineCap='round';
-  ctx.shadowColor='#ffb703';ctx.shadowBlur=16;ctx.strokeStyle='rgba(255,183,3,.85)';ctx.lineWidth=13;
+  ctx.shadowColor='#ffb703';ctx.shadowBlur=26;ctx.strokeStyle='rgba(255,150,0,.9)';ctx.lineWidth=17;
   ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='#fff3b0';ctx.lineWidth=4;
   ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();ctx.restore()}
@@ -258,7 +275,7 @@ function drawMelt(t){
 function predict(){
  let pts=[],x=HACK.x,y=HACK.y,sp=90+power*4.2,vx=Math.cos(aimAngle)*sp,vy=Math.sin(aimAngle)*sp;
  for(let i=0;i<260;i++){let s=Math.hypot(vx,vy);if(s<4)break;let dt=.045;
-  let m=meltAt(x,y),fric=m?28:72;
+  let m=meltAt(x,y),fric=m?28:72*RINKS[rink].fric;
   if(m){let cur=Math.atan2(vy,vx),want=Math.atan2(m.y2-m.y1,m.x2-m.x1),diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
    let ta=clamp(diff,-1.5*dt,1.5*dt),ca=Math.cos(ta),sa=Math.sin(ta),nvx=vx*ca-vy*sa,nvy=vx*sa+vy*ca;vx=nvx;vy=nvy;}
   let lat=spin*3000/(s+90);vx+=(-vy/s)*lat*dt;vy+=(vx/s)*lat*dt;
@@ -269,20 +286,20 @@ function predict(){
 function drawHUD(t){
  ctx.fillStyle='#081a2c';ctx.fillRect(0,0,W,104);
  text('MELTLINE CURLING',22,40,30,'#ffe45e');
- text('10 ends · 16 stones · 12 challenges · 1 brush',22,66,15,'#bfe6fb');
+ text('10 ends · 16 stones · 24 challenges · 3 rinks · 1 brush',22,66,15,'#bfe6fb');
  if(chalIdx>=0){
-  text('★ CHALLENGE '+(chalIdx+1)+' / 12',520,42,30,'#fff','center');
+  text('★ CHALLENGE '+(chalIdx+1)+' / 24',520,42,30,'#fff','center');
   text(CHALLENGES[chalIdx].name+' · TRY #'+(chalTries[chalIdx]+1),520,72,17,'#ffe45e','center');
   ctx.fillStyle='#1d7a4f';rr(700,16,160,62,12);ctx.fill();
-  text('DONE',716,42,17,'#fff');text(chalDone.filter(Boolean).length+'/12',812,62,30,'#fff','center');
+  text('DONE',716,42,17,'#fff');text(chalDone.filter(Boolean).length+'/24',812,62,30,'#fff','center');
   ctx.fillStyle='#e63946';rr(880,16,160,62,12);ctx.fill();
   text('THROWS',896,42,17,'#fff');text(String(Math.max(chalThrowsLeft,0)),1008,62,38,'#fff','center');
   text('YOU: RED',1135,42,22,'#ff8fa3','center');
-  text(phase==='over'?'ALL 12 DONE ★':'RED TO THROW',1135,72,16,'#ffe45e','center');
+  text(phase==='over'?'ALL 24 DONE ★':'RED TO THROW',1135,72,16,'#ffe45e','center');
   // 12 challenge progress dots
-  for(let i=0;i<12;i++){ctx.fillStyle=chalDone[i]?'#37d67a':(i===chalIdx?'#ffe45e':'#39566e');
-   ctx.beginPath();ctx.arc(404+i*22,92,8,0,7);ctx.fill();
-   if(chalDone[i])text('✓',404+i*22,96,11,'#081a2c','center');
+  for(let i=0;i<24;i++){ctx.fillStyle=chalDone[i]?'#37d67a':(i===chalIdx?'#ffe45e':'#39566e');
+   ctx.beginPath();ctx.arc(270+i*22,92,8,0,7);ctx.fill();
+   if(chalDone[i])text('✓',270+i*22,96,11,'#081a2c','center');
    if(i===chalIdx){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}}
  }else{
   text('END '+Math.min(end,totalEnds)+' / '+totalEnds,520,42,30,'#fff','center');
@@ -303,16 +320,16 @@ function drawHUD(t){
   let c=CHALLENGES[chalIdx];
   text('★ CHALLENGES',1145,150,19,'#ffe45e','center');
   // 12-box progress grid
-  for(let i=0;i<12;i++){let gx=1044+(i%6)*36,gy=164+Math.floor(i/6)*36;
+  for(let i=0;i<24;i++){let gx=1044+(i%6)*36,gy=164+Math.floor(i/6)*36;
    ctx.fillStyle=chalDone[i]?'#1d7a4f':(i===chalIdx?'#f5b301':'#1c3d59');rr(gx,gy,32,32,7);ctx.fill();
    text(chalDone[i]?'✓':String(i+1),gx+16,gy+22,15,i===chalIdx?'#081a2c':'#fff','center')}
-  text((chalIdx+1)+'. '+c.name,1044,268,17,'#ffe45e');
+  text((chalIdx+1)+'. '+c.name,1044,340,17,'#ffe45e');
   // goal, word-wrapped to panel width
-  let words=c.goal.split(' '),line='',gy2=292;
+  let words=c.goal.split(' '),line='',gy2=364;
   for(let w of words){if((line+' '+w).length>30){text(line,1044,gy2,14,'#eaf6ff');gy2+=19;line=w}else line=line?line+' '+w:w}
   if(line)text(line,1044,gy2,14,'#eaf6ff');
   text('TRY #'+(chalTries[chalIdx]+1)+' · THROWS LEFT '+Math.max(chalThrowsLeft,0),1044,gy2+30,14,'#9fd0ee');
-  text('DONE '+chalDone.filter(Boolean).length+' / 12',1044,gy2+52,14,'#37d67a');
+  text('DONE '+chalDone.filter(Boolean).length+' / 24',1044,gy2+52,14,'#37d67a');
   my=gy2+82;
  }else{
   text('SCOREBOARD',1145,150,19,'#ffe45e','center');
@@ -341,7 +358,13 @@ function drawHUD(t){
   text(msg,520,662,23,'#ffe45e','center')}
 }
 function draw(t){
- ctx.fillStyle='#06121f';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=RINKS[rink].bg;ctx.fillRect(0,0,W,H);
+ // arena: aurora ribbons, crowd dots, floodlight glow
+ for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle=['#37d67a','#7b2ff7','#ffb703'][i];ctx.lineWidth=26-i*6;
+  ctx.beginPath();for(let x=0;x<=W;x+=40)ctx.lineTo(x,120+i*36+Math.sin(x/180+t/900+i)*22);ctx.stroke();ctx.restore()}
+ ctx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<220;i++){ctx.fillRect((i*53)%W,108+((i*29)%14),2,2)}
+ [[180,110],[1100,110]].forEach(([x,y])=>{let g=ctx.createRadialGradient(x,y,4,x,y,190);
+  g.addColorStop(0,'rgba(255,244,190,.5)');g.addColorStop(1,'rgba(255,244,190,0)');ctx.fillStyle=g;ctx.fillRect(x-190,y-40,380,300)});
  drawSheet();drawMelt(t);
  // trail replay
  ctx.fillStyle='rgba(255,255,255,.75)';for(let p of trail) {ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()}
@@ -379,8 +402,11 @@ function draw(t){
   ctx.lineWidth=5;ctx.strokeStyle='rgba(4,20,36,.9)';ctx.strokeText(p.text,p.x,p.y);
   ctx.fillStyle=p.col;ctx.fillText(p.text,p.x,p.y);ctx.restore()}
  drawHUD(t);
- if(demo===1){ctx.fillStyle='rgba(4,20,36,.82)';rr(90,150,620,118,16);ctx.fill();ctx.strokeStyle='#ffe45e';ctx.lineWidth=3;ctx.stroke();
-  text('MELTLINE CURLING',112,202,44,'#ffe45e');text('Brush once. Bend every stone after it.',112,240,24,'#fff')}
+ if(demo===1){ctx.fillStyle='rgba(4,20,36,.88)';rr(70,138,700,210,18);ctx.fill();ctx.strokeStyle='#ffe45e';ctx.lineWidth=3;ctx.stroke();
+  text('SWEEP ONCE.',96,196,52,'#ffe45e');text('BEND EVERY STONE AFTER.',96,250,40,'#fff');
+  text('The ice remembers every brush — ride your line, or hijack theirs.',96,286,19,'#bfe6fb');
+  ['10 ENDS','16 STONES','24 CHALLENGES','3 RINKS','⚡ HIJACKS'].forEach((s,i)=>{ctx.fillStyle='#f5b301';rr(96+i*132,302,124,32,16);ctx.fill();
+   text(s,158+i*132,324,14,'#081a2c','center')})}
  if(paused)text('PAUSED — press P',640,360,44,'#fff','center');
 }
 // ---------- input ----------
@@ -401,6 +427,7 @@ window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(k==='p')paused=!paused;if(k==='r'&&!demo)resetMatch();if(k==='s')sound=!sound;
  if(k==='c'&&!demo){if(chalIdx>=0)resetMatch();else loadChallenge(nextChallenge(-1)<0?0:nextChallenge(-1))}
  if(k==='n'&&!demo&&chalIdx>=0)loadChallenge(chalIdx+1);
+ if(k==='t'&&!demo){rink=(rink+1)%3;msg='RINK: '+RINKS[rink].name;msgT=2.5}
  if(k==='1')difficulty=0;if(k==='2')difficulty=1;if(k==='3')difficulty=2;
 });
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')sweeping=false});
@@ -411,6 +438,7 @@ document.querySelectorAll('#ui button').forEach(b=>b.onclick=()=>{let a=b.datase
  if(a==='easy')difficulty=0;if(a==='med')difficulty=1;if(a==='hard')difficulty=2;
  if(a==='mode'){mode=mode==='ai'?'2p':'ai';msg=mode==='ai'?'VS AI — '+AI_NAMES[difficulty]:'2 PLAYERS, SAME KEYBOARD';msgT=2.5;resetMatch()}
  if(a==='quick'){totalEnds=totalEnds===10?4:10;msg=totalEnds+'-END MATCH';msgT=2;resetMatch()}
+ if(a==='rink'){rink=(rink+1)%3;b.textContent='RINK: '+RINKS[rink].name.split(' ')[0];msg='RINK: '+RINKS[rink].name+(rink===1?' — SLICKER ICE':rink===2?' — GRIPPIER ICE':'');msgT=2.5}
  if(a==='restart')resetMatch();if(a==='pause')paused=!paused;
  if(a==='sound'){sound=!sound;b.textContent=sound?'SOUND ON':'SOUND OFF'}
  document.querySelectorAll('#ui button').forEach(x=>x.classList.toggle('on',
@@ -430,15 +458,14 @@ function setupDemo(n){
  if(n===2){msg='THE BRUSH BENDS THE ICE — STONE RIDES THE MELTLINE';msgT=99;stoneNo=9;
    addStone(1,892,386);addStone(0,812,392);addStone(1,735,300);addStone(1,855,322);
    let s=addStone(0,700,368);s.onMelt=true; // hero stone on the glowing curve, sweepers drawn beside it
-   popups=[{x:520,y:330,text:'BEND! +1',col:'#ff8c00',t:9}];
+   popups=[{x:520,y:316,text:'BEND! +1 — THE ICE BENT IT',col:'#ff8c00',t:9}];
    trail=[];for(let i=0;i<40;i++)trail.push({x:300+i*10,y:470-i*2.1});}
  if(n===3){ // CHALLENGE mode screenshot: #7 HIJACK THE LINE, 6/12 already done
-   chalDone=[true,true,true,true,true,true,false,false,false,false,false,false];
-   chalTries[6]=1;loadChallenge(6);demo=3;phase='aim';power=47;spin=0;
+   chalDone=Array.from({length:24},(_,i)=>i<13);chalTries[16]=1;loadChallenge(16);demo=3;rink=1;phase='aim';power=47;spin=0;
    bendsEnd=[2,1];hijacksEnd=1;
-   aimAngle=Math.atan2(268-HACK.y,560-HACK.x);
-   popups=[{x:560,y:216,text:'⚡ HIJACKED LINE!',col:'#ffe45e',t:9}];
-   msg='HIJACK THE LINE — RIDE YELLOW\u2019S LINE, FINISH CLOSEST';msgT=99;}
+   aimAngle=Math.atan2(322-HACK.y,855-HACK.x);
+   popups=[{x:500,y:186,text:'⚡ HIJACKED LINE!',col:'#ffe45e',t:9}];
+   msg='STEAL THE HIGHWAY — HIJACK YELLOW\u2019S LINE, FINISH CLOSEST';msgT=99;}
  if(n===4){msg=AI_NAMES[1]+' (AI) AIMS — PREDICTED CURL OVER THE MELTLINE';msgT=99;phase='aim';stoneNo=10;hammer=0;power=50;spin=1;
    end=9;scores=[7,7];endScores=[[0,2],[1,0],[0,1],[2,0],[0,2],[3,0],[0,2],[1,0]];bendsEnd=[4,3];hijacksEnd=2;
    aimAngle=Math.atan2(392-HACK.y,855-HACK.x);
